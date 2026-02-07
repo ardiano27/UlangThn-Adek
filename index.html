@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Fira! 🎀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --pink-main: #FFB7C5;
+            --pink-dark: #FF69B4;
+            --pink-light: #FFF0F5;
+            --text-color: #5D4037;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--pink-light);
+            background-image: radial-gradient(circle, #ffe6ea 10%, transparent 10%), radial-gradient(circle, #ffe6ea 10%, transparent 10%);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            color: var(--text-color);
+            overflow-x: hidden;
+            text-align: center;
+            padding-bottom: 50px;
+        }
+
+        /* --- Header & Hero --- */
+        header { padding: 40px 20px; animation: fadeIn 2s ease; }
+        h1 { font-family: 'Pacifico', cursive; font-size: 3rem; color: var(--pink-dark); text-shadow: 2px 2px 0px #fff; margin-bottom: 10px; }
+        .subtitle { font-size: 1.1rem; background: white; display: inline-block; padding: 5px 15px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        .hero-img-container { position: relative; width: 180px; height: 180px; margin: 10px auto; }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 6px solid white; box-shadow: 0 8px 15px rgba(255, 105, 180, 0.3); animation: float 3s ease-in-out infinite; }
+        .paw-deco { position: absolute; width: 40px; opacity: 0.6; }
+        .paw-1 { top: -10px; right: -10px; animation: rotate 12s linear infinite; }
+        .paw-2 { bottom: 0; left: -10px; transform: rotate(-45deg); animation: rotate 15s linear infinite reverse; }
+
+        /* --- Hidden Message Section (Awalnya hidden) --- */
+        #hidden-message-container {
+            display: none; /* KUNCI: Tersembunyi di awal */
+        }
+
+        .message-box {
+            background: white; max-width: 550px; margin: 30px auto; padding: 30px; border-radius: 20px;
+            border: 3px dashed var(--pink-main); position: relative; animation: slideUpBounce 1s ease;
+        }
+        .message-box::before { content: '💌'; font-size: 2rem; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: var(--pink-light); padding: 0 10px; }
+        
+        /* Button to next page */
+        .btn-kenangan {
+            display: inline-block; margin-top: 20px; padding: 12px 25px; background: var(--pink-dark); color: white;
+            text-decoration: none; border-radius: 30px; font-weight: bold; box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            transition: 0.3s; border: none; cursor: pointer;
+        }
+        .btn-kenangan:hover { transform: scale(1.05); background: var(--pink-main); }
+
+        /* --- Sticker Grid --- */
+        .sticker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; max-width: 700px; margin: 30px auto; padding: 20px; }
+        .card { background: white; padding: 10px; border-radius: 15px; box-shadow: 0 5px 10px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .card:hover { transform: scale(1.05) rotate(2deg); }
+        .card img { width: 80px; height: 80px; object-fit: contain; margin-bottom: 5px; }
+        .card p { font-family: 'Fredoka One', cursive; font-size: 0.8rem; color: var(--pink-dark); }
+
+        /* --- Cake Section --- */
+        .cake-container { margin-top: 30px; margin-bottom: 80px; display: flex; flex-direction: column; align-items: center; }
+        .cake { position: relative; width: 200px; height: 160px; margin-top: 40px; }
+        .plate { width: 220px; height: 90px; position: absolute; bottom: -10px; left: -10px; background-color: #ccc; border-radius: 50%; box-shadow: 0 4px 0 #b3b3b3, 0 5px 30px rgba(0,0,0,0.4); }
+        .layer { position: absolute; display: block; width: 200px; height: 80px; border-radius: 50%; background-color: var(--pink-main); }
+        .layer-top { top: 0px; z-index: 3; background: #ffcddb; }
+        .layer-middle { top: 25px; z-index: 2; box-shadow: 0 4px 0px #d48ba0; }
+        .layer-bottom { top: 50px; z-index: 1; box-shadow: 0 4px 0px #bd6b83, 0 8px 0px #a24962, 0 12px 0px #872842; }
+        .icing { top: 2px; left: 5px; background-color: white; width: 190px; height: 70px; border-radius: 50%; position: absolute; z-index: 3; }
+        .candle { background-color: #7B020B; width: 12px; height: 40px; border-radius: 6px; top: -20px; left: 50%; margin-left: -6px; z-index: 10; position: absolute; }
+        .flame { position: absolute; background-color: orange; width: 12px; height: 30px; border-radius: 8px 8px 4px 4px / 20px 20px 8px 8px; top: -28px; left: 50%; margin-left: -6px; z-index: 10; box-shadow: 0 0 10px rgba(255, 165, 0, 0.5), 0 0 60px rgba(255, 165, 0, 0.5); transform-origin: 50% 90%; animation: flicker 1s ease-in-out alternate infinite; cursor: pointer; transition: all 0.5s; }
+        .flame.out { opacity: 0; transform: scale(0.1); }
+        
+        .text-instructions { margin-top: 80px; font-size: 1.2rem; color: var(--pink-dark); font-weight: bold; animation: pulse 2s infinite; cursor: pointer; }
+        .text-instructions:hover { transform: scale(1.1); }
+
+        /* --- Music Control --- */
+        .music-control { position: fixed; bottom: 20px; right: 20px; z-index: 100; cursor: pointer; transition: transform 0.2s; }
+        .music-control:hover { transform: scale(1.15); }
+        .music-control img { width: 70px; height: auto; filter: drop-shadow(0 4px 8px rgba(255,105,180,0.4)); }
+        .music-playing img { animation: dance 1s ease-in-out infinite alternate; }
+
+        /* Animations */
+        @keyframes flicker { 0% { transform: skewX(5deg); } 100% { transform: skewX(-5deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes slideUpBounce { 0% { opacity: 0; transform: translateY(50px); } 70% { transform: translateY(-10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes dance { 0% { transform: rotate(-10deg) scale(1); } 100% { transform: rotate(10deg) scale(1.05); } }
+
+        @media (max-width: 600px) { h1 { font-size: 2.2rem; } .cake { transform: scale(0.8); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="hero-img-container">
+            <img src="assets/stiker/hk-icecream.jpg" alt="Fira" class="hero-img">
+            <img src="assets/stiker/paw.png" class="paw-deco paw-1">
+            <img src="assets/stiker/paw.png" class="paw-deco paw-2">
+        </div>
+        <h1>Happy Birthday Fira!</h1>
+        <div class="subtitle">✨ 8 Februari • The 13th Chapter ✨</div>
+    </header>
+
+    <section id="hidden-message-container">
+        <div class="message-box">
+            <h3>Barakallah Fii Umrik, Adekku! 🎂</h3>
+            <p style="margin-top: 15px; line-height: 1.8; font-size: 1.05rem;">
+                Yeyy! Selamat ulang tahun yang ke-13 yaa Fira sayang! <br>
+                Semoga di usia remaja ini, Fira menjadi anak yang semakin <b>pinter</b> sekolahnya, semakin <b>sholehah</b> ibadahnya, selalu <b>berbakti</b> kepada Ayah & Bunda, dan jadi kebanggaan kita semua.
+                <br><br>
+                Tetap ceria, tetap lucu, dan semangat terus mengejar cita-citanya! <i>We love you so much!</i> ❤️
+            </p>
+            <a href="kenangan.html" class="btn-kenangan">Lihat Kenangan Kecil 👶 ▶</a>
+        </div>
+    </section>
+
+    <section class="sticker-grid">
+        <div class="card"><img src="assets/stiker/reading-cat.png"><p>Rajin Belajar</p></div>
+        <div class="card"><img src="assets/stiker/boba-cat.png"><p>Selalu Ceria</p></div>
+        <div class="card"><img src="assets/stiker/hk-laptop.jpg"><p>Calon Sukses</p></div>
+        <div class="card"><img src="assets/stiker/axolotl.png"><p>We Love You</p></div>
+        <div class="card"><img src="assets/stiker/kirby.png"><p>Semangat!</p></div>
+        <div class="card"><img src="assets/stiker/hk-donut.jpg"><p>Makan Enak</p></div>
+    </section>
+
+    <section class="cake-container">
+        <div class="cake">
+            <div class="plate"></div>
+            <div class="layer layer-bottom"></div>
+            <div class="layer layer-middle"></div>
+            <div class="layer layer-top"></div>
+            <div class="icing"></div>
+            <div class="candle">
+                <div class="flame" id="flame" onclick="blowCandle()"></div>
+            </div>
+        </div>
+        <p class="text-instructions" id="instruction" onclick="blowCandle()">Klik apinya untuk tiup lilin & lihat ucapan! 🎂</p>
+    </section>
+
+    <div class="music-control" id="musicBtn" onclick="toggleMusic()">
+        <img src="assets/stiker/spotify-cat.jpg" alt="Play Music">
+    </div>
+
+    <audio id="hbd-music" loop>
+        <source src="assets/audio/hbd.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let isMusicPlaying = false;
+        const music = document.getElementById('hbd-music');
+        const musicBtn = document.getElementById('musicBtn');
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                music.pause();
+                musicBtn.classList.remove('music-playing');
+            } else {
+                music.play();
+                musicBtn.classList.add('music-playing');
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            const instruction = document.getElementById('instruction');
+            const hiddenMessage = document.getElementById('hidden-message-container');
+            
+            if (!flame.classList.contains('out')) {
+                flame.classList.add('out');
+                // Sembunyikan instruksi
+                instruction.style.display = 'none';
+                // Munculkan pesan rahasia
+                hiddenMessage.style.display = 'block';
+                
+                // Otomatis nyalakan musik jika belum nyala (opsional, beberapa browser memblokir ini)
+                if (!isMusicPlaying) { toggleMusic(); }
+
+                // Confetti Effect
+                var duration = 3 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+                    var particleCount = 50 * (timeLeft / duration);
+                    confetti({ particleCount: particleCount, spread: 70, origin: { y: 0.6 }, colors: ['#FFC0CB', '#FF69B4', '#FFD700'] });
+                }, 250);
+            }
+        }
+    </script>
+</body>
+</html>
